@@ -180,7 +180,8 @@ def load_arm(arm, data_dir=PROCESSED_DIR, seed=SEED):
 
     # raw_natural: same split, but train/val keep the natural class distribution.
     x_tr, x_va, x_te, y_tr, y_va, y_te = split_data(
-        load_data(), target_column=TARGET_COLUMN, seed=seed, oversample=False
+        load_data(), target_column=TARGET_COLUMN, seed=seed,
+        oversample_train=False, oversample_val=False,
     )
     data = _arm_from_raw_frames(
         arm, "natural train/val (no repetition), raw features",
