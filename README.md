@@ -1,5 +1,39 @@
 # IF702-Previsao-de-churn
 
+## STab: teste com checkpoint do W&B, sem banco do Optuna
+
+Com o ambiente Python do projeto ativado, coloque o `config.yaml` do run e
+seu `best_ks.pth` em `stab/checkpoint/`. O `.pth` é um arquivo; se o gerenciador
+de arquivos o abrir como um ZIP, preserve o arquivo original ao baixar.
+
+Para um ambiente dedicado ao teste em CPU, as dependências necessárias são:
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install pandas scikit-learn matplotlib optuna wandb PyYAML
+```
+
+Na raiz do repositório, gere os dados processados e avalie o checkpoint:
+
+```bash
+python -m src.prepare_data
+python stab/stab_test.py --config stab/checkpoint/config.yaml --weights stab/checkpoint/best_ks.pth --trial-number 132 --checkpoint ks --wandb-mode disabled
+```
+
+O número `132` identifica a trial já escolhida por KS de validação no W&B;
+o modo direto não faz uma nova seleção de trials. Os pesos e a configuração
+devem vir do mesmo run. O processamento usa a divisão com seed 42 e a
+variação `missing_encode_normalize`, como no treinamento.
+
+As métricas são salvas em `stab/test_results/stab_trial_132_test_metrics_ks.csv`
+e a matriz de confusão em `stab/test_results/confusion_matrix_trial_132_ks.png`.
+O `config.yaml` não contém o KS de validação, então esse campo fica vazio no
+CSV. `--wandb-mode disabled` salva os resultados localmente; use `online`
+para enviá-los ao W&B com sua conta autenticada.
+
+Os modos existentes continuam disponíveis: `--baseline` ou `--top-k 1
+--checkpoint ks` (este último exige o banco e os checkpoints do treinamento).
+
 ## MITRA (Amazon / AutoGluon)
 
 Run from the repository root, with a GPU recommended:
